@@ -1,0 +1,247 @@
+<!doctype html><meta charset="utf-8" /><title>Agent Edits • Studio</title>
+<style>
+  * {
+    box-sizing: border-box;
+  }
+  body {
+    margin: 0;
+    background: #101113;
+    color: #eee;
+    font: 13px system-ui;
+    min-width: 960px;
+    --line: #313337;
+    --mint: #a1f3cc;
+  }
+  header,
+  footer,
+  nav {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 10px 16px;
+  }
+  header {
+    height: 60px;
+    border-bottom: 1px solid var(--line);
+  }
+  strong {
+    font-size: 20px;
+    letter-spacing: -1px;
+  }
+  i {
+    background: var(--mint);
+    color: black;
+    padding: 4px 8px;
+    border-radius: 7px;
+    font: bold 20px Georgia;
+  }
+  span {
+    color: #999fa7;
+  }
+  button,
+  input,
+  select {
+    background: #2a2c30;
+    border: 1px solid transparent;
+    color: inherit;
+    border-radius: 6px;
+    font: inherit;
+    padding: 7px;
+    min-width: 0;
+  }
+  button {
+    cursor: pointer;
+    padding: 7px 11px;
+  }
+  button:hover {
+    border-color: #aaa;
+  }
+  .primary {
+    background: var(--mint);
+    color: #102219;
+    font-weight: 650;
+  }
+  main {
+    display: grid;
+    grid-template-columns: 210px 1fr 258px;
+    height: max(420px, 58vh);
+  }
+  aside,
+  section {
+    background: #191a1d;
+    padding: 15px;
+    overflow: auto;
+  }
+  aside button {
+    width: 100%;
+    margin-bottom: 8px;
+    text-align: left;
+  }
+  h3 {
+    font-size: 14px;
+    margin: 0 0 16px;
+  }
+  h4 {
+    font-size: 10px;
+    letter-spacing: 1.5px;
+    color: #999fa7;
+  }
+  article {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 0;
+    padding: 20px 20px 0;
+  }
+  canvas {
+    max-width: 100%;
+    min-height: 0;
+    object-fit: contain;
+  }
+  label {
+    display: grid;
+    grid-template-columns: 74px 1fr 28px;
+    align-items: center;
+    margin: 5px 0;
+    color: #bebfc6;
+  }
+  label button {
+    padding: 5px;
+    color: var(--mint);
+  }
+  input {
+    width: 100%;
+  }
+  footer {
+    border-block: 1px solid var(--line);
+  }
+  #scroll {
+    overflow: auto;
+  }
+  #grid {
+    position: relative;
+    background: #17181b;
+    cursor: crosshair;
+  }
+  .row {
+    height: 46px;
+    border-top: 1px solid var(--line);
+    padding: 14px;
+    color: #8e939d;
+  }
+  .clip {
+    position: absolute;
+    height: 39px;
+    text-align: left;
+    overflow: hidden;
+    white-space: nowrap;
+    background: #514578;
+    border: 1px solid #8872bd;
+    cursor: grab;
+  }
+  .media,
+  .landscape {
+    background: #244e56;
+    border-color: #408290;
+  }
+  .box {
+    background: #744638;
+    border-color: #b97862;
+  }
+  .active {
+    outline: 2px solid var(--mint);
+  }
+  #head {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: var(--mint);
+    pointer-events: none;
+  }
+  #head:before {
+    content: "▼";
+    margin-left: -6px;
+    color: var(--mint);
+  }
+  time {
+    font: 13px monospace;
+    color: var(--mint);
+  }
+  small {
+    position: absolute;
+    top: 6px;
+    color: #90949b;
+  }
+  dialog {
+    background: #202226;
+    color: white;
+    border: 1px solid #555;
+    border-radius: 10px;
+  }
+  textarea {
+    display: block;
+    width: 600px;
+    height: 230px;
+    background: #111;
+    color: white;
+  }
+</style>
+<header>
+  <i>◩</i><strong>Agent Edits</strong>　<span>/　 Studio</span
+  ><span style="margin: auto" id="status"></span
+  ><button id="undo">↶ Undo</button><button id="redo">↷</button
+  ><button id="agent">⌘ Commands</button><button id="png">Frame PNG</button
+  ><button class="primary" id="output">↑ Export video</button>
+</header>
+<main>
+  <aside>
+    <h3>Project media</h3>
+    <input
+      hidden
+      multiple
+      type="file"
+      id="file"
+      accept="video/*,audio/*,image/*"
+    /><button class="primary" id="pick">＋ Import media</button
+    ><button id="generate">✧ Generate image</button
+    ><button id="skills">▤ Editing skills</button>
+    <div id="bin"></div>
+    <h4>GRAPHICS</h4>
+    <button id="title">Ｔ　Text layer</button
+    ><button id="box">▰　Rectangle</button
+    ><button id="scene">☀　Alpine dusk</button>
+    <h4>SESSION</h4>
+    <button id="clear">New sequence</button
+    ><span>Local • In memory<br />Reload clears edits</span>
+  </aside>
+  <article>
+    <canvas width="960" height="540"></canvas>
+    <nav>
+      <time></time><button id="home">Ⅰ◀</button><button id="back">‹</button
+      ><button id="play">▶</button><button id="next">›</button
+      ><span>960 × 540　30 fps</span>
+    </nav>
+  </article>
+  <section id="props"></section>
+</main>
+<footer>
+  <b>Timeline</b>　<button id="split">✂ Split</button
+  ><button id="remove">Delete</button><span id="msg" style="margin: auto"></span
+  ><button id="minus">−</button>Zoom<button id="plus">＋</button>
+</footer>
+<div id="scroll"><div id="grid"></div></div>
+<dialog>
+  <h3>Agent commands · JSON batch</h3>
+  <select id="recipes">
+    <option>Choose a skill…</option>
+  </select>
+  <p id="tip"></p>
+  <textarea></textarea>
+  <pre></pre>
+  <button id="review">Review</button>
+  <button id="apply" class="primary">Apply</button>
+  <button id="close">Close</button>
+</dialog>
+<script type="module" src="app.mjs"></script>
